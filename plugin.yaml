@@ -1,0 +1,43 @@
+name: vikunja
+label: Vikunja
+kind: standalone
+version: 1.0.0
+manifest_version: 2
+api_version: 1
+requires_hermes: ">=0.22.5"
+license: GPL-3.0-only
+homepage: https://github.com/hosimaz/hermes-vikunja
+tags: [vikunja, tasks, kanban, project-management]
+description: >
+  Vikunja for Hermes Agent: each profile gets its own Vikunja account, with
+  tools to read boards and tasks and to create, change, move and comment on
+  tasks under a project allowlist, with edits checked against the version read,
+  descriptions kept intact, no duplicates and no deletes, an audit log, and
+  `hermes vikunja` commands for coding sub-agents. Needs Vikunja 2.4 or later.
+author: Hossein Mazrooei
+provides_tools:
+  - vikunja_status
+  - vikunja_list_projects
+  - vikunja_get_board
+  - vikunja_search_tasks
+  - vikunja_get_task
+  - vikunja_create_task
+  - vikunja_update_task
+  - vikunja_move_task
+  - vikunja_comment
+# Per profile: settings in that profile's config.yaml (plugins.entries.vikunja.settings),
+# the credential as VIKUNJA_API_TOKEN (or username + VIKUNJA_PASSWORD) in that profile's
+# .env. `hermes -p <profile> vikunja setup` sets them. Nothing is required at install time.
+config_schema:
+  url: {"type": "str", "default": "", "label": "Vikunja URL", "required": true, "description": "Base URL of the Vikunja server (2.4 or later), e.g. https://tasks.example.com"}
+  username: {"type": "str", "default": "", "label": "Username", "description": "The agent's Vikunja username, when signing in with a password instead of an API token."}
+  projects: {"type": "str", "default": "", "label": "Projects", "description": "Projects (titles or ids, comma-separated; sub-projects included) the agent may read. Empty: every project its Vikunja user can see."}
+  write_projects: {"type": "str", "default": "", "label": "Writable projects", "description": "Projects whose tasks the agent may create, change, move and comment on. Empty: the readable projects."}
+  tools: {"type": "str", "default": "all", "choices": ["all", "read", "off"], "label": "Agent tools", "description": "all: read and change tasks; read: read only; off: no tools."}
+  max_chars: {"type": "int", "default": 30000, "label": "Max characters", "description": "Most characters returned to the agent at once."}
+  timeout: {"type": "int", "default": 30, "label": "Timeout (seconds)", "description": "Seconds per API call."}
+  ca_file: {"type": "str", "default": "", "label": "CA file", "description": "Absolute path to extra CA certificates (PEM) for a server with a private CA."}
+  allow_http: {"type": "bool", "default": false, "label": "Allow plain http", "description": "Allow a plain-http URL that is not localhost (trusted private networks only)."}
+  audit_log: {"type": "bool", "default": true, "label": "Audit log", "description": "Log every change the agent makes in the profile's plugin-data folder."}
+  api_token: {"type": "secret", "env": "VIKUNJA_API_TOKEN", "label": "API token", "description": "A Vikunja API token (tk_…) of the agent's user, with only the permissions it needs."}
+  password: {"type": "secret", "env": "VIKUNJA_PASSWORD", "label": "Password", "description": "Password of the username above, if not using an API token."}
