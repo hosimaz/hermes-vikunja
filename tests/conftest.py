@@ -183,7 +183,8 @@ class FakeVikunja:
     def route(self, method, parts, query, data, headers, user):
         md = (query.get("format") or [""])[0] == "markdown"
         if parts == ["user"]:
-            return 200, {}, {"id": user["id"], "username": user["username"], "is_admin": user["is_admin"]}
+            return 200, {}, {"id": user["id"], "username": user["username"], "is_admin": user["is_admin"],
+                             "settings": {"timezone": user.get("timezone", "GMT")}}
         if parts == ["projects"] and method == "GET":
             items = [{"id": p["id"], "title": p["title"], "parent_project_id": p["parent_project_id"],
                       "is_archived": p["is_archived"], "max_permission": None}

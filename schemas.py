@@ -16,7 +16,8 @@ _TASK = {"type": "integer", "description": "Task id (the number in #12)."}
 _PROJECT = {"type": "string", "description": "Project title or id."}
 _NAMES = {"type": "array", "items": {"type": "string"}}
 _PRIO = {"type": "integer", "description": "0 unset, 1 low, 2 medium, 3 high, 4 urgent, 5 do now."}
-_DUE = {"type": "string", "description": "YYYY-MM-DD, or a date and time (RFC 3339); \"\" clears it."}
+_DUE = {"type": "string", "description": "YYYY-MM-DD (noon in your Vikunja timezone), or a date and time (RFC 3339); "
+                                          "\"\" clears it."}
 
 SCHEMAS = {
     "vikunja_status": _schema(

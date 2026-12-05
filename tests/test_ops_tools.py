@@ -62,7 +62,7 @@ def test_create(env):
                due_date="2026-12-24", column="Doing", labels=["bug"], assignees=["human"])
     assert out["action"] == "created" and out["labels"] == ["bug"] and out["assignees"] == ["human"]
     t = fake.tasks[out["id"]]
-    assert t["due_date"] == "2026-12-24T00:00:00Z" and t["bucket"] == fake.projects[ids["board"]]["buckets"][1]["id"]
+    assert t["due_date"] == "2026-12-24T12:00:00+00:00" and t["bucket"] == fake.projects[ids["board"]]["buckets"][1]["id"]
     assert [r for r in fake.requests if r[0] == "POST" and r[1].endswith("/tasks")][-1][4]["format"] == ["markdown"]
     dup = call("vikunja_create_task", project="Board", title="add retry ", priority=2)
     assert dup["kind"] == "not_allowed" and f"#{out['id']}" in dup["error"]
@@ -72,6 +72,18 @@ def test_create(env):
     assert "no user" in call("vikunja_create_task", project="Board", title="Y", assignees=["hum"])["error"]
     assert "priority" in call("vikunja_create_task", project="Board", title="Z", priority=9)["error"]
     assert "due_date" in call("vikunja_create_task", project="Board", title="Z", due_date="next week")["error"]
+
+
+def test_due_dates(env):
+    fake, ids, _, _ = env
+    fake.users[1]["timezone"] = "America/Los_Angeles"
+    out = call("vikunja_create_task", project="Board", title="Due", priority=1, due_date="2026-12-24")
+    assert fake.tasks[out["id"]]["due_date"] == "2026-12-24T12:00:00-08:00"   # still the 24th where the user is
+    u = call("vikunja_get_task", id=out["id"])["updated"]
+    call("vikunja_update_task", id=out["id"], base_updated=u, due_date="")
+    assert fake.tasks[out["id"]]["due_date"] == "0001-01-01T00:00:00Z"
+    assert "due" not in call("vikunja_get_task", id=out["id"])
+    assert "not a real date" in call("vikunja_create_task", project="Board", title="D2", due_date="2026-02-30")["error"]
 
 
 def test_update_checks_the_version_and_keeps_the_description(env):

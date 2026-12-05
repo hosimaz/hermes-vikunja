@@ -84,13 +84,27 @@ def _date(value: Any) -> Optional[str]:
     return str(value)
 
 
-def parse_due(value: Any) -> str:
-    """``YYYY-MM-DD`` (midnight UTC) or an RFC 3339 time; "" or "none" clears it."""
+def parse_due(value: Any, timezone: str = "") -> str:
+    """``YYYY-MM-DD`` or an RFC 3339 time; "" or "none" clears it.
+
+    A bare date is stored as noon in ``timezone`` (the user's Vikunja timezone):
+    midnight UTC would show as the previous day to anyone west of UTC."""
     text = "" if value is None else str(value).strip()
     if text.lower() in ("", "none", "null", "clear"):
         return _ZERO_DATE
     if re.fullmatch(r"\d{4}-\d{2}-\d{2}", text):
-        return text + "T00:00:00Z"
+        try:
+            day = _dt.date.fromisoformat(text)
+        except ValueError:
+            raise PolicyError(f"due_date {text!r} is not a real date") from None
+        tz: Any = _dt.timezone.utc
+        if timezone and timezone.upper() not in ("UTC", "GMT"):
+            try:
+                from zoneinfo import ZoneInfo
+                tz = ZoneInfo(timezone)
+            except Exception:
+                tz = _dt.timezone.utc
+        return _dt.datetime(day.year, day.month, day.day, 12, 0, tzinfo=tz).isoformat()
     try:
         _dt.datetime.fromisoformat(text.replace("Z", "+00:00"))
     except ValueError:
@@ -126,6 +140,7 @@ class Vikunja:
                                               session_file=folder / "session.json" if folder else None)
         self.via = via
         self._projects: Optional[Dict[int, Dict[str, Any]]] = None
+        self._tz: Optional[str] = None
 
     # ------------------------------------------------------------------ scope
     def projects(self) -> Dict[int, Dict[str, Any]]:
@@ -192,6 +207,19 @@ class Vikunja:
         return task
 
     # ------------------------------------------------------------------ helpers
+    def _timezone(self) -> str:
+        """The user's Vikunja timezone ("" when the user cannot be read, e.g. a token without other → user)."""
+        if self._tz is None:
+            try:
+                self._tz = str(((self.client.call("GET", "/user") or {}).get("settings") or {}).get("timezone") or "")
+            except VikunjaError:
+                self._tz = ""
+        return self._tz
+
+    def _due(self, value: Any) -> str:
+        text = "" if value is None else str(value).strip()
+        return parse_due(text, self._timezone() if re.fullmatch(r"\d{4}-\d{2}-\d{2}", text) else "")
+
     def _compact(self, t: Dict[str, Any]) -> Dict[str, Any]:
         out: Dict[str, Any] = {"id": t.get("id"), "ref": t.get("identifier"), "title": t.get("title"),
                                "priority": t.get("priority"), "done": bool(t.get("done"))}
@@ -357,7 +385,7 @@ class Vikunja:
         if priority not in (None, ""):
             body["priority"] = _priority(priority)
         if due_date not in (None, ""):
-            body["due_date"] = parse_due(due_date)
+            body["due_date"] = self._due(due_date)
         label_objs = self._labels(labels or [])
         user_objs = self._users(p["id"], assignees or [])
         kanban = bucket = None
@@ -431,7 +459,7 @@ class Vikunja:
         if priority not in (None, ""):
             patch["priority"] = _priority(priority)
         if due_date is not None:
-            patch["due_date"] = parse_due(due_date)
+            patch["due_date"] = self._due(due_date)
         if done is not None:
             patch["done"] = bool(done)
         add_l, rem_l = self._labels(add_labels or []), self._labels(remove_labels or [])

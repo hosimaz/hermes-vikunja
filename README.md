@@ -140,7 +140,7 @@ What we found on real Vikunja 2.7.1, and what the plugin does about it:
 
 | Risk | What the plugin does |
 |---|---|
-| The agent overwrites someone's edit | Changing a task needs the `updated` value the agent read; if the task changed since, the change is refused. Vikunja ignores `If-Match` (a stale one still overwrote), so the plugin compares just before writing: a change landing within that one request can still be lost. |
+| The agent overwrites someone's edit | Changing a task needs the `updated` value the agent read; if the task changed since, the change is refused. Vikunja ignores `If-Match` (a stale one still overwrote), so the plugin compares just before writing: a change landing within that one request can still be lost, and `updated` has one-second resolution, so two edits within the same second look alike. |
 | A small edit mangles a description | Vikunja stores descriptions as HTML and converts Markdown both ways, dropping what Markdown cannot express (an underline, for example). A `PATCH` that carries the Markdown header rewrites the description even when it does not change it. The plugin sends that header only when the agent changes the description, so a title, priority or label change leaves it untouched (checked byte for byte). When the agent does rewrite a description, it sends the Markdown it read plus its edit: formatting Markdown cannot express is lost then. |
 | Duplicate tasks | Creating refuses a second open task with the same title in the project unless asked; the skill teaches searching for near-duplicates first. |
 | Lost work | Nothing is deleted: no tool deletes tasks, comments, labels, columns or projects. Done tasks are moved, not removed. |
@@ -148,6 +148,7 @@ What we found on real Vikunja 2.7.1, and what the plugin does about it:
 | The wrong person is assigned | Vikunja's member search returns every member whatever the search text; the plugin assigns only on an exact username or name. Labels must already exist (the agent cannot invent them). |
 | A failure looks like success | Every failure is an error with a kind. A change the server did not confirm is reported as "may have been applied" and never retried blindly; a refused request (429) is retried. |
 | The credential leaks | Read only through Hermes' secret store; never in tool results, errors or command lines; out of the agent's shell (see below); never sent after a redirect. Plain http only for localhost unless allowed. |
+| A due date lands on the wrong day | A bare date (`2026-12-24`) is stored as noon in the agent user's Vikunja timezone (its *Settings → General* timezone; UTC if the token may not read the user), so it shows on that day for anyone within twelve hours of it. Midnight UTC, what Vikunja itself stores for a bare date, shows as the day before west of UTC. |
 | Instructions hidden in tasks | Task titles, descriptions and comments are marked as untrusted data, and size-capped. |
 | No record of what the agent did | Every create, change, move, label, assignment and comment is logged (JSON lines, per profile) with the profile and the Hermes session that asked, or the platform and user when run from a shell. |
 
