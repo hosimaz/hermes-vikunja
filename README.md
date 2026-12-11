@@ -113,6 +113,31 @@ Ask the agent: *"What's in the Doing column, and what's the oldest urgent task?"
 
 ---
 
+## Pinning and updating
+
+Let Hermes install the plugin, so it knows where the plugin came from. There are two ways:
+
+```bash
+# Follow the repository: `update` moves to its newest commit
+hermes plugins install hosimaz/hermes-vikunja --enable
+hermes plugins check-updates
+hermes plugins update vikunja
+
+# Pin an exact release: nothing moves until you say so
+hermes plugins install hosimaz/hermes-vikunja --ref <40-character commit SHA> --enable
+hermes plugins install hosimaz/hermes-vikunja --ref <newer SHA> --force      # move the pin
+```
+
+Restart the gateway after either (`hermes gateway restart`).
+
+- **A pinned install refuses `hermes plugins update`**; move it with `install --force --ref`. Pin on production machines.
+- **Releases are tagged** (`v<version>`, see [CHANGELOG.md](CHANGELOG.md)). `git ls-remote https://github.com/hosimaz/hermes-vikunja 'v*'` lists the commit SHA of each tag for `--ref`.
+- **Per profile:** Hermes installs into the profile it runs for and tracks the version there. Add `-p <profile>` to each command for every profile that should have the plugin.
+- **A folder you copied or symlinked** into `plugins/` loads, but Hermes does not track it and will not install over it: delete the copy or link first, then install. For a git clone you made yourself, `hermes plugins adopt vikunja` starts tracking it.
+- **Several plugins at once:** a pack file (`hermes plugins pack install <file or URL>`) pins a set of plugins to exact commits.
+
+---
+
 ## Several agents on one machine (profiles)
 
 Every Hermes profile is a separate agent with its own Vikunja account:
@@ -130,7 +155,7 @@ hermes -p ops plugins install hosimaz/hermes-vikunja --enable
 hermes -p ops vikunja setup
 ```
 
-A process that serves only one profile follows Hermes' own rule for secrets: the profile's `.env` first, then that process's environment.
+The credential is only ever read from the profile itself: its `.env`, its secret sources and administrator-managed values. A `VIKUNJA_API_TOKEN` that happens to be in the process environment (an exported variable, a systemd `Environment=` line, another agent's shell) is never used, so a profile cannot act as someone else's account by accident.
 
 ---
 
