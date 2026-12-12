@@ -34,7 +34,7 @@ import urllib.request
 from pathlib import Path
 from typing import Any, Dict, Iterator, Optional, Tuple
 
-VERSION = "1.1.0"
+VERSION = "1.1.1"
 _MAX_RESPONSE = 32 * 1024 * 1024
 _RETRY_READ = (429, 502, 503, 504)
 _ATTEMPTS = 3
