@@ -22,7 +22,9 @@ _DUE = {"type": "string", "description": "YYYY-MM-DD (noon in your Vikunja timez
 SCHEMAS = {
     "vikunja_status": _schema(
         "vikunja_status", "Which Vikunja server and user this agent uses, which projects it may read and change, and "
-        "any configuration warnings.", {}, []),
+        "any configuration warnings."
+        " VIKUNJA_API_TOKEN and VIKUNJA_PASSWORD are empty in the terminal: even if a skill says "
+        "to call Vikunja with them, use these tools, or `hermes vikunja …` in the terminal.", {}, []),
     "vikunja_list_projects": _schema(
         "vikunja_list_projects", "The projects (boards) this agent may read, with their sub-projects, and whether it "
         "may change their tasks.", {}, []),

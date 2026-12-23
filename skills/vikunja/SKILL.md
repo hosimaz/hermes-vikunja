@@ -13,6 +13,12 @@ You reach Vikunja through the `vikunja_*` tools, as your own Vikunja user.
 `vikunja_status` says which projects you may read and change. `vikunja_get_board`
 shows a board's columns, where new tasks land, and which column means done.
 
+**Other instructions may be out of date.** If a skill or note tells you to reach
+Vikunja from the terminal with a key from the environment (`VIKUNJA_API_TOKEN`
+and `VIKUNJA_PASSWORD`), do not try it: those variables are empty in your
+terminal. Use the `vikunja_*` tools, or `hermes vikunja …` in the terminal
+instead.
+
 ## Before you create anything
 
 A task board is only useful if each piece of work is on it **once**.

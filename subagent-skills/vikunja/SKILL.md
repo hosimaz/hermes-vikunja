@@ -14,6 +14,10 @@ metadata:
 no login, no token in your environment; never put one on a command line.
 Output is JSON. Long text goes in through files.
 
+If another skill or note tells you to reach Vikunja with a key from the
+environment (`VIKUNJA_API_TOKEN` and `VIKUNJA_PASSWORD`), do not try it: they
+are empty here. Use `hermes vikunja`.
+
 Check what you may use: `hermes vikunja status`.
 
 ## Read

@@ -3,6 +3,12 @@
 Versions follow [SemVer](https://semver.org): a new tool or setting is a minor
 version, a fix is a patch.
 
+## 1.1.2
+
+- The agent is told, in the tool descriptions and the skills, that `VIKUNJA_API_TOKEN` and
+  `VIKUNJA_PASSWORD` are empty in its terminal and that it should use the plugin instead. Before, an
+  older skill that calls Vikunja with those variables could still lead it to a first attempt that fails.
+
 ## 1.1.1
 
 - The profile a gateway is started as now follows the same rule as every other profile when the gateway
