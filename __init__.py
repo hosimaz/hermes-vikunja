@@ -14,6 +14,7 @@ Modules (standard library only):
   * ``account``   — the active profile's settings and credential, through Hermes
   * ``cli``       — ``hermes vikunja …``
   * ``env_scrub`` — keeps the credential out of the agent's shell
+  * ``old_instructions`` — points the agent here when an older skill uses that key
 """
 from __future__ import annotations
 
@@ -27,7 +28,7 @@ try:  # keep the credential out of the agent's shell; never block loading
 except Exception:  # pragma: no cover
     pass
 
-from . import account, cli, ops  # noqa: E402
+from . import account, cli, old_instructions, ops  # noqa: E402
 from .schemas import SCHEMAS  # noqa: E402
 from .tools import TOOLS, TOOLSET  # noqa: E402
 
@@ -53,6 +54,10 @@ def _with_session(handler: Callable[..., str]) -> Callable[..., str]:
 
 def register(ctx: Any) -> None:
     account.bind(ctx)
+    try:
+        old_instructions.register(ctx)
+    except Exception:  # a missing note must not cost the tools
+        logger.warning("vikunja: could not register the note for older skills", exc_info=True)
     for name, handler, available, emoji in TOOLS:
         schema = SCHEMAS[name]
         try:
