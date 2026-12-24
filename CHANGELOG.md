@@ -3,6 +3,11 @@
 Versions follow [SemVer](https://semver.org): a new tool or setting is a minor
 version, a fix is a patch.
 
+## 1.1.4
+
+- `plugin.yaml` declares the `tool_execution` middleware the plugin has registered since 1.1.3 (the note on
+  older skills), so `hermes plugins validate` passes. No behaviour change.
+
 ## 1.1.3
 
 - When the agent opens a skill that names one of the plugin's hidden keys, or runs a command that reads

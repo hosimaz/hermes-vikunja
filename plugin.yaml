@@ -1,7 +1,7 @@
 name: vikunja
 label: Vikunja
 kind: standalone
-version: 1.1.3
+version: 1.1.4
 manifest_version: 2
 api_version: 1
 requires_hermes: ">=0.22.5"
@@ -25,6 +25,8 @@ provides_tools:
   - vikunja_update_task
   - vikunja_move_task
   - vikunja_comment
+provides_middleware:
+  - tool_execution
 # Per profile: settings in that profile's config.yaml (plugins.entries.vikunja.settings),
 # the credential as VIKUNJA_API_TOKEN (or username + VIKUNJA_PASSWORD) in that profile's
 # .env. `hermes -p <profile> vikunja setup` sets them. Nothing is required at install time.
